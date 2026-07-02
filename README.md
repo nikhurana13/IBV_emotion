@@ -270,8 +270,7 @@ The system includes a built-in **Agentic AI Companion** that provides emotion-aw
 
 **Developed By:**
 - Niket Khurana (Roll No.: 23DS016)
-- Vivek Rastogi (Roll No.: 24DS7001)
-- Harsh Yadav (Roll No.: 23DS027)
+
 
 **Under the Supervision of:**
 Ms. Keerti (Assistant Professor)
