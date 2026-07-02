@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EIS — Product &amp; Engineering Docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10121a;
+    --panel: #171a26;
+    --panel-2: #1d2130;
+    --border: #2a2e3f;
+    --text: #edeef3;
+    --muted: #9098ac;
+    --faint: #565d72;
+    --amber: #f5a855;   /* arousal axis */
+    --teal: #3fcfb4;    /* valence axis */
+    --coral: #ff6b6b;   /* alert / security */
+    --violet: #8b7fd6;  /* memory / fusion */
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text); font-family:var(--body); line-height:1.6; -webkit-font-smoothing:antialiased;}
+  ::selection{background:var(--amber); color:#10121a;}
+
+  /* ---------- layout shell ---------- */
+  .shell{display:flex; min-height:100vh;}
+  .rail{
+    width:230px; flex-shrink:0; background:var(--panel);
+    border-right:1px solid var(--border); padding:28px 18px;
+    position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:26px;
+  }
+  .brand{padding:0 6px;}
+  .brand .mark{width:34px; height:34px; margin-bottom:10px;}
+  .brand h1{font-family:var(--display); font-size:16.5px; font-weight:700; letter-spacing:0.01em;}
+  .brand p{font-size:11.5px; color:var(--faint); margin-top:4px; font-family:var(--mono); letter-spacing:0.03em;}
+
+  nav{display:flex; flex-direction:column; gap:3px;}
+  .nav-btn{
+    all:unset; cursor:pointer; padding:10px 12px; border-radius:8px;
+    font-size:13.5px; color:var(--muted); display:flex; align-items:center; gap:10px;
+    font-weight:500; transition:background .15s, color .15s;
+  }
+  .nav-btn .dot{width:7px; height:7px; border-radius:50%; background:var(--faint); flex-shrink:0; transition:background .15s;}
+  .nav-btn:hover{background:var(--panel-2); color:var(--text);}
+  .nav-btn.active{background:var(--panel-2); color:var(--text);}
+  .nav-btn.active .dot{background:var(--amber);}
+
+  .rail-foot{margin-top:auto; padding:12px 6px; border-top:1px solid var(--border); font-size:11px; color:var(--faint); font-family:var(--mono); line-height:1.7;}
+
+  main{flex:1; min-width:0;}
+  .page{display:none; padding:56px 64px 100px; max-width:1040px;}
+  .page.active{display:block; animation:fade .4s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---------- typography ---------- */
+  .eyebrow{font-family:var(--mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--amber); margin-bottom:14px; display:flex; align-items:center; gap:8px;}
+  .eyebrow::before{content:''; width:16px; height:1px; background:var(--amber);}
+  h2.page-title{font-family:var(--display); font-size:34px; font-weight:700; letter-spacing:-0.01em; margin-bottom:10px;}
+  .page-sub{color:var(--muted); font-size:15px; max-width:640px; margin-bottom:44px;}
+  h3.section-title{font-family:var(--display); font-size:19px; font-weight:600; margin:52px 0 16px; display:flex; align-items:center; gap:10px;}
+  h3.section-title .tag{font-family:var(--mono); font-size:10.5px; color:var(--faint); border:1px solid var(--border); padding:2px 7px; border-radius:20px; text-transform:uppercase; letter-spacing:0.04em;}
+  h4{font-family:var(--display); font-size:15px; font-weight:600; margin:22px 0 8px;}
+  p{color:#c7cad6; font-size:14.5px; margin-bottom:12px;}
+  ul,ol{color:#c7cad6; font-size:14.5px; margin:8px 0 16px 20px;}
+  li{margin-bottom:6px;}
+  strong{color:var(--text); font-weight:600;}
+  code{font-family:var(--mono); font-size:12.5px; background:var(--panel-2); padding:1px 6px; border-radius:4px; color:var(--teal);}
+  a{color:var(--teal);}
+
+  /* ---------- reusable widgets ---------- */
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:14px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  @media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  table{width:100%; border-collapse:collapse; margin:14px 0 22px; font-size:13.5px;}
+  th{text-align:left; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.04em; color:var(--faint); padding:9px 12px; border-bottom:1px solid var(--border);}
+  td{padding:11px 12px; border-bottom:1px solid var(--border); color:#c7cad6;}
+  tr:last-child td{border-bottom:none;}
+
+  .pill{display:inline-block; font-family:var(--mono); font-size:10.5px; padding:2.5px 9px; border-radius:20px; letter-spacing:0.03em; text-transform:uppercase;}
+  .pill.p0{background:rgba(255,107,107,.12); color:var(--coral);}
+  .pill.p1{background:rgba(245,168,85,.14); color:var(--amber);}
+  .pill.p2{background:rgba(63,207,180,.14); color:var(--teal);}
+  .pill.p3{background:rgba(139,127,214,.14); color:var(--violet);}
+
+  .kpi{display:flex; flex-direction:column; gap:3px;}
+  .kpi .num{font-family:var(--display); font-size:26px; font-weight:700;}
+  .kpi .label{font-size:11.5px; color:var(--faint); font-family:var(--mono);}
+
+  blockquote{border-left:2px solid var(--amber); padding:4px 0 4px 16px; color:var(--muted); font-size:14px; margin:16px 0;}
+
+  /* ---------- hero circumplex (signature element) ---------- */
+  .hero{display:flex; align-items:center; gap:44px; margin-bottom:8px; flex-wrap:wrap;}
+  .circumplex{position:relative; width:230px; height:230px; flex-shrink:0;}
+  .circumplex svg{width:100%; height:100%;}
+  .axis-label{position:absolute; font-family:var(--mono); font-size:9.5px; color:var(--faint); letter-spacing:0.04em;}
+  .al-top{top:-2px; left:50%; transform:translateX(-50%);}
+  .al-bottom{bottom:-2px; left:50%; transform:translateX(-50%);}
+  .al-left{left:-6px; top:50%; transform:translateY(-50%) rotate(-90deg); transform-origin:left center;}
+  .al-right{right:-6px; top:50%; transform:translateY(-50%) rotate(90deg); transform-origin:right center;}
+  .pt{transform-origin:center; animation:orbit 14s linear infinite;}
+  @keyframes orbit{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
+
+  /* ---------- ticket cards ---------- */
+  .ticket{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:20px 22px; margin-bottom:16px;}
+  .ticket-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:10px;}
+  .ticket-id{font-family:var(--mono); font-size:12px; color:var(--faint);}
+  .ticket-title{font-family:var(--display); font-size:16px; font-weight:600; margin-top:2px;}
+  .ticket-meta{display:flex; gap:8px; flex-shrink:0;}
+  .ticket-body{font-size:13.5px; color:var(--muted); margin-bottom:12px;}
+  .ac-list{background:var(--panel-2); border-radius:8px; padding:12px 16px; margin-top:8px;}
+  .ac-list .lbl{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; color:var(--faint); letter-spacing:0.04em; margin-bottom:6px;}
+  .ac-list ul{margin:0 0 0 16px;}
+  .ticket-foot{display:flex; gap:18px; margin-top:12px; font-family:var(--mono); font-size:11px; color:var(--faint);}
+
+  .epic-divider{display:flex; align-items:center; gap:12px; margin:44px 0 18px;}
+  .epic-divider .line{flex:1; height:1px; background:var(--border);}
+  .epic-divider span{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--violet);}
+
+  /* ---------- architecture diagram ---------- */
+  .diagram{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:26px; margin:18px 0 26px; overflow-x:auto;}
+  .diagram svg{display:block; margin:0 auto;}
+
+  /* ---------- security severity ---------- */
+  .sev-row{display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border);}
+  .sev-row:last-child{border-bottom:none;}
+  .sev-bar{width:4px; height:32px; border-radius:2px; flex-shrink:0;}
+  .sev-crit .sev-bar{background:var(--coral);}
+  .sev-high .sev-bar{background:var(--amber);}
+  .sev-med .sev-bar{background:var(--teal);}
+  .sev-content{flex:1;}
+  .sev-content .t{font-size:13.5px; color:var(--text); font-weight:500;}
+  .sev-content .d{font-size:12.5px; color:var(--faint);}
+
+  ::-webkit-scrollbar{width:9px; height:9px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border); border-radius:20px;}
+
+  @media(max-width:720px){
+    .shell{flex-direction:column;}
+    .rail{position:relative; height:auto; width:100%; flex-direction:row; overflow-x:auto; padding:16px;}
+    .brand{display:none;}
+    nav{flex-direction:row;}
+    .rail-foot{display:none;}
+    .page{padding:36px 22px 80px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 34 34" fill="none">
+        <circle cx="17" cy="17" r="15.5" stroke="#2a2e3f" stroke-width="1.5"/>
+        <circle cx="17" cy="17" r="9" stroke="#f5a855" stroke-width="1.5" stroke-dasharray="2 3"/>
+        <circle cx="21" cy="12.5" r="2.6" fill="#3fcfb4"/>
+      </svg>
+      <h1>EIS Docs</h1>
+      <p>Emotion Intelligence System</p>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-page="prd"><span class="dot"></span>PRD</button>
+      <button class="nav-btn" data-page="tickets"><span class="dot"></span>Feature Tickets</button>
+      <button class="nav-btn" data-page="architecture"><span class="dot"></span>Architecture &amp; Design</button>
+      <button class="nav-btn" data-page="security"><span class="dot"></span>Security</button>
+    </nav>
+    <div class="rail-foot">v1.0 · B.Tech Major Project<br>SAITM / MDU Rohtak<br>Niket Khurana — 23DS016</div>
+  </aside>
+
+  <main>
+
+    <!-- ================= PRD ================= -->
+    <section class="page active" id="prd">
+      <div class="eyebrow">Product Requirements Document</div>
+      <div class="hero">
+        <div>
+          <h2 class="page-title">Emotion Intelligence System</h2>
+          <p class="page-sub">A multimodal platform that reads facial and vocal signal in real time, fuses it into a single emotional state, remembers it over sessions, and responds with context-aware support.</p>
+        </div>
+        <div class="circumplex">
+          <span class="axis-label al-top">high arousal</span>
+          <span class="axis-label al-bottom">low arousal</span>
+          <span class="axis-label al-left">negative</span>
+          <span class="axis-label al-right">positive</span>
+          <svg viewBox="0 0 230 230">
+            <circle cx="115" cy="115" r="95" fill="none" stroke="#2a2e3f" stroke-width="1"/>
+            <line x1="115" y1="20" x2="115" y2="210" stroke="#2a2e3f" stroke-width="1"/>
+            <line x1="20" y1="115" x2="210" y2="115" stroke="#2a2e3f" stroke-width="1"/>
+            <g class="pt">
+              <circle cx="115" cy="45" r="4.5" fill="#f5a855"/>
+              <circle cx="175" cy="80" r="3.5" fill="#3fcfb4"/>
+              <circle cx="70" cy="150" r="3.5" fill="#8b7fd6"/>
+              <circle cx="150" cy="170" r="4" fill="#ff6b6b"/>
+            </g>
+            <circle cx="115" cy="115" r="2.5" fill="#c7cad6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="card kpi"><span class="num">&lt;300ms</span><span class="label">END-TO-END LATENCY</span></div>
+        <div class="card kpi"><span class="num">≥93%</span><span class="label">FUSION ACCURACY</span></div>
+        <div class="card kpi"><span class="num">500+</span><span class="label">CONCURRENT USERS / GPU NODE</span></div>
+      </div>
+
+      <h3 class="section-title">Problem statement <span class="tag">context</span></h3>
+      <p>Most digital wellbeing and companion tools rely on the user to self-report how they feel — a text box, a mood emoji, a slider. Self-report is slow, easy to skip, and often inaccurate in the moment someone actually needs support. EIS instead observes emotion directly from face and voice during a live session, so the system can respond to the state a person is actually in, not the state they remember to type.</p>
+
+      <h3 class="section-title">Goals</h3>
+      <ul>
+        <li>Detect facial and vocal emotion in real time with sub-300ms end-to-end latency, including model inference, fusion, and response generation.</li>
+        <li>Fuse both modalities into one confidence-scored emotional state rather than reporting them independently.</li>
+        <li>Persist emotional history per user in a vector memory store so the system can reference "you were like this last Tuesday too."</li>
+        <li>Offer real-time, non-clinical support: recommendation cards, an adaptive chat companion, and session insights.</li>
+        <li>Surface trends over time — mood trajectory, streaks, dominant emotion — rather than only point-in-time readings.</li>
+      </ul>
+
+      <h3 class="section-title">Non-goals</h3>
+      <ul>
+        <li>EIS is not a diagnostic or clinical tool and does not claim to detect mental health conditions.</li>
+        <li>EIS does not replace a therapist, psychiatrist, or crisis service, and does not attempt crisis intervention beyond directing users to appropriate resources.</li>
+        <li>No permanent raw video/audio storage — only derived emotion vectors and session metadata are retained (see Security doc).</li>
+      </ul>
+
+      <h3 class="section-title">Target users</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4>Primary — Self-reflective individual user</h4>
+          <p>Uses the live session to check in during a stressful workday or before/after a task, reviews the emotion timeline afterward, and wants lightweight, in-the-moment suggestions rather than a full therapy workflow.</p>
+        </div>
+        <div class="card">
+          <h4>Secondary — Researcher / evaluator</h4>
+          <p>Interested in the underlying FER/SER/fusion pipeline, model accuracy, and system architecture as a reference implementation for multimodal affective computing coursework or research.</p>
+        </div>
+      </div>
+
+      <h3 class="section-title">Functional requirements <span class="tag">by module</span></h3>
+      <table>
+        <tr><th>Module</th><th>Requirement</th><th>Priority</th></tr>
+        <tr><td>Auth</td><td>Users register, log in, and receive a JWT session used for all authenticated REST and WebSocket calls.</td><td><span class="pill p0">P0</span></td></tr>
+        <tr><td>Live Session</td><td>User starts a session that streams webcam/mic via WebRTC, runs FER + SER continuously, and shows a live emotion readout.</td><td><span class="pill p0">P0</span></td></tr>
+        <tr><td>Fusion</td><td>Facial and vocal emotion streams are combined via cross-modal attention into a single valence/arousal state with a confidence score.</td><td><span class="pill p0">P0</span></td></tr>
+        <tr><td>Memory</td><td>Each fused emotional state is embedded and written to vector storage, tagged with user, timestamp, and session id.</td><td><span class="pill p1">P1</span></td></tr>
+        <tr><td>Chat Companion</td><td>User can message an emotion-aware companion during a session; responses adapt to the current detected emotion and recent conversation.</td><td><span class="pill p1">P1</span></td></tr>
+        <tr><td>Recommendations</td><td>System surfaces 4–5 recommendation cards (breathing, CBT prompts, mindfulness, social nudges) matched to the current emotion.</td><td><span class="pill p1">P1</span></td></tr>
+        <tr><td>Session Insight</td><td>At session end, generate dominant emotion, a 0–10 wellbeing score, and a short natural-language summary.</td><td><span class="pill p2">P2</span></td></tr>
+        <tr><td>Analytics</td><td>Cross-session dashboard: mood trend (improving/declining/stable), positive streak, emotion distribution.</td><td><span class="pill p2">P2</span></td></tr>
+        <tr><td>History</td><td>User can browse past sessions and re-open their AI-generated insight.</td><td><span class="pill p3">P3</span></td></tr>
+      </table>
+
+      <h3 class="section-title">Success metrics</h3>
+      <div class="grid3">
+        <div class="card"><h4>Model quality</h4><p>Fusion accuracy ≥ 93%, FER F1 ≥ 0.93, SER F1 ≥ 0.84 on held-out evaluation set.</p></div>
+        <div class="card"><h4>Performance</h4><p>P95 end-to-end latency under 300ms at 500 concurrent sessions per GPU node.</p></div>
+        <div class="card"><h4>Engagement</h4><p>≥ 40% of sessions include at least one chat interaction; ≥ 25% of users return for a second session within 7 days.</p></div>
+      </div>
+
+      <h3 class="section-title">Release phases</h3>
+      <table>
+        <tr><th>Phase</th><th>Scope</th></tr>
+        <tr><td>Level 1 — Foundations</td><td>Auth, FastAPI backend skeleton, single-modality FER prototype, static dashboard shell.</td></tr>
+        <tr><td>Level 2 — Multimodal prototype</td><td>SER added, cross-modal fusion, local (non-API) chat companion, recommendation cards. <em>(completed)</em></td></tr>
+        <tr><td>Level 3 — End-to-end system</td><td>Microservices split, MLflow experiment tracking, vector memory, Docker Compose deployment, session insights, analytics dashboard. <em>(completed)</em></td></tr>
+        <tr><td>Level 4 — Hardening</td><td>Kubernetes deployment, TensorRT/ONNX optimization, rate limiting, security review, privacy controls (this doc set).</td></tr>
+      </table>
+
+      <h3 class="section-title">Risks &amp; open questions</h3>
+      <blockquote>Facial and vocal emotion data are biometric and, in several jurisdictions, legally sensitive by default — this shapes storage, consent, and retention decisions more than typical product data. See the Security document for the full treatment.</blockquote>
+      <ul>
+        <li>SER accuracy (85.1%) trails FER (94.2%) — fusion weighting needs to account for per-modality confidence, not treat both streams equally.</li>
+        <li>Local, non-API chat companion (Level 2) limits response quality versus an LLM-backed one (Level 3 direction) — trade-off between latency/cost and conversational depth.</li>
+        <li>Consent and disclosure flow for camera/mic access and biometric processing is not yet finalized as a UX flow.</li>
+      </ul>
+    </section>
+
+    <!-- ================= TICKETS ================= -->
+    <section class="page" id="tickets">
+      <div class="eyebrow">Feature Tickets</div>
+      <h2 class="page-title">Build backlog</h2>
+      <p class="page-sub">Grouped by epic. Priority follows P0 (blocking) → P3 (nice-to-have). Points are rough T-shirt-to-Fibonacci estimates for a solo/small-team academic build.</p>
+
+      <div class="epic-divider"><span>Epic · Perception pipeline</span><div class="line"></div></div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-101</div><div class="ticket-title">Facial Emotion Recognition (FER) module</div></div>
+          <div class="ticket-meta"><span class="pill p0">P0</span></div>
+        </div>
+        <div class="ticket-body">Real-time facial emotion classification from webcam frames using a ViT-B/16 backbone, optimized with TensorRT for inference speed.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Inference latency under 15ms per frame on target GPU.</li>
+          <li>Accuracy ≥ 94% and F1 ≥ 0.93 on the evaluation set.</li>
+          <li>Outputs a probability distribution over the emotion label set, not just the argmax label.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: ml/fer</span><span>Points: 8</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-102</div><div class="ticket-title">Speech Emotion Recognition (SER) module</div></div>
+          <div class="ticket-meta"><span class="pill p0">P0</span></div>
+        </div>
+        <div class="ticket-body">CNN + BiLSTM model over audio prosody features, exported to ONNX for cross-platform inference.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Inference latency under 40ms per audio window.</li>
+          <li>Accuracy ≥ 85% and F1 ≥ 0.84 on the evaluation set.</li>
+          <li>Handles variable-length audio chunks (1–3s) without re-initializing the model.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: ml/ser</span><span>Points: 8</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-103</div><div class="ticket-title">Cross-Modal Attention fusion</div></div>
+          <div class="ticket-meta"><span class="pill p0">P0</span></div>
+        </div>
+        <div class="ticket-body">Transformer-based fusion layer that attends across the FER and SER embeddings to produce one emotional state with a confidence score, weighted by each modality's per-frame confidence.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Fusion accuracy ≥ 93% on held-out multimodal test set.</li>
+          <li>Fusion latency under 10ms given both modality outputs.</li>
+          <li>Degrades gracefully to single-modality output if one stream drops (e.g. mic muted).</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: ml/fusion</span><span>Points: 13</span></div>
+      </div>
+
+      <div class="epic-divider"><span>Epic · Memory &amp; reasoning</span><div class="line"></div></div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-104</div><div class="ticket-title">Vector memory layer for emotional history</div></div>
+          <div class="ticket-meta"><span class="pill p1">P1</span></div>
+        </div>
+        <div class="ticket-body">Every fused emotional state is embedded and written to Pinecone/FAISS, tagged with user id, session id, and timestamp, enabling similarity lookups like "sessions similar to this one."</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Write path does not block the real-time inference loop (async write).</li>
+          <li>Query returns nearest historical states with cosine similarity above a configurable threshold.</li>
+          <li>Per-user data is namespace-isolated in the vector index.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: backend/memory</span><span>Points: 5</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-105</div><div class="ticket-title">Multi-agent recommendation engine</div></div>
+          <div class="ticket-meta"><span class="pill p1">P1</span></div>
+        </div>
+        <div class="ticket-body">A 6-agent system (coordinated over Redis pub/sub) that generates 4–5 recommendation cards per detected emotion, grounded in FACS (Ekman 1978, Tian 2001) and CBT/DBT principles, plus streak-aware affirmations.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Every emotion label maps to at least 4 distinct, non-repeating recommendation cards within a session.</li>
+          <li>Sustained-emotion streak detection triggers an escalated or varied suggestion after 3+ consecutive readings.</li>
+          <li>Agent failures fall back to a static default card set rather than a broken UI state.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: backend/agents</span><span>Points: 8</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-106</div><div class="ticket-title">Emotion-aware chat companion</div></div>
+          <div class="ticket-meta"><span class="pill p1">P1</span></div>
+        </div>
+        <div class="ticket-body">Interactive chat (<code>/api/v1/ai/chat</code>) that adapts tone to the live detected emotion, detects keywords (stress, work, family, fatigue, loneliness), and keeps short-term conversational context — fully local, no external LLM dependency in the current build.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Response tone visibly changes across at least 4 distinct emotion states in manual testing.</li>
+          <li>Keyword detection triggers a relevant, non-generic follow-up at least 80% of the time in test transcripts.</li>
+          <li>Conversation history persists for the duration of the session and is available to session insight generation.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: backend/llm</span><span>Points: 8</span></div>
+      </div>
+
+      <div class="epic-divider"><span>Epic · Platform &amp; delivery</span><div class="line"></div></div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-107</div><div class="ticket-title">JWT auth &amp; session management</div></div>
+          <div class="ticket-meta"><span class="pill p0">P0</span></div>
+        </div>
+        <div class="ticket-body">Registration, login, token issuance and refresh, and per-request auth middleware for REST and WebSocket connections.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Access tokens expire within 15–30 minutes; refresh tokens are rotated on use.</li>
+          <li>Passwords are hashed with bcrypt/argon2, never logged or returned in any response.</li>
+          <li>WebSocket connections reject or drop on invalid/expired tokens.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: backend/auth</span><span>Points: 5</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-108</div><div class="ticket-title">Real-time WebSocket hub</div></div>
+          <div class="ticket-meta"><span class="pill p0">P0</span></div>
+        </div>
+        <div class="ticket-body">WebSocket layer that streams live emotion readouts and chat messages to the frontend during an active session, backed by Redis pub/sub for horizontal scaling.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Supports reconnect-with-resume if the client drops for under 10 seconds.</li>
+          <li>Message delivery order is preserved per session.</li>
+          <li>Load-tested to 500 concurrent connections per node without dropped messages.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: backend/ws</span><span>Points: 8</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-109</div><div class="ticket-title">Analytics dashboard</div></div>
+          <div class="ticket-meta"><span class="pill p2">P2</span></div>
+        </div>
+        <div class="ticket-body">6 stat cards (sessions, avg valence, dominant emotion, wellbeing, mood trend, streak), live emotion timeline, distribution donut chart, and session positivity bar chart.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Dashboard loads with cached/last-known data in under 1s, then hydrates with live data.</li>
+          <li>Mood trend correctly labels improving/declining/stable per a documented threshold rule.</li>
+          <li>All charts remain readable and usable down to a 375px-wide viewport.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: frontend/dashboard</span><span>Points: 8</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-110</div><div class="ticket-title">Docker Compose / K8s deployment</div></div>
+          <div class="ticket-meta"><span class="pill p2">P2</span></div>
+        </div>
+        <div class="ticket-body">Containerize backend, frontend, Redis, and PostgreSQL for local Compose deployment, with a K8s manifest path for the production GPU-backed inference services.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li><code>docker compose up</code> brings the full stack up with no manual steps beyond environment variables.</li>
+          <li>Health checks are defined for every service and gate readiness in K8s.</li>
+          <li>GPU-bound services (FER/SER/fusion) are isolated so CPU-only services can scale independently.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: deploy</span><span>Points: 5</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-111</div><div class="ticket-title">API rate limiting</div></div>
+          <div class="ticket-meta"><span class="pill p1">P1</span></div>
+        </div>
+        <div class="ticket-body">Per-user and per-IP rate limits on auth, chat, and session-start endpoints to prevent abuse and control inference cost.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Login endpoint locks out after 5 failed attempts within 10 minutes.</li>
+          <li>Chat and session-start endpoints return 429 with a documented retry-after header when limits are hit.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: backend/middleware</span><span>Points: 3</span></div>
+      </div>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <div><div class="ticket-id">EIS-112</div><div class="ticket-title">MLflow experiment tracking</div></div>
+          <div class="ticket-meta"><span class="pill p3">P3</span></div>
+        </div>
+        <div class="ticket-body">Track FER/SER/fusion training runs, hyperparameters, and evaluation metrics for reproducibility and model comparison.</div>
+        <div class="ac-list"><div class="lbl">Acceptance criteria</div><ul>
+          <li>Every training run logs metrics, params, and a model artifact to MLflow.</li>
+          <li>Latest "production" model per module is tagged and retrievable by the inference service on startup.</li>
+        </ul></div>
+        <div class="ticket-foot"><span>Module: ml/tracking</span><span>Points: 3</span></div>
+      </div>
+    </section>
+
+    <!-- ================= ARCHITECTURE ================= -->
+    <section class="page" id="architecture">
+      <div class="eyebrow">Technical Architecture</div>
+      <h2 class="page-title">System design</h2>
+      <p class="page-sub">Microservices architecture split around the perception pipeline, a memory/reasoning layer, and a standard web backend — connected through Redis pub/sub and a WebSocket hub for real-time delivery.</p>
+
+      <h3 class="section-title">System diagram</h3>
+      <div class="diagram">
+        <svg viewBox="0 0 900 620" width="100%" style="max-width:820px">
+          <!-- Frontend -->
+          <rect x="260" y="10" width="380" height="56" rx="10" fill="#1d2130" stroke="#2a2e3f"/>
+          <text x="450" y="33" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="13" font-weight="600">React Frontend</text>
+          <text x="450" y="50" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="10">WebRTC · Dashboard · Timeline · Chat UI</text>
+
+          <line x1="450" y1="66" x2="450" y2="100" stroke="#2a2e3f" stroke-width="1.5"/>
+          <text x="465" y="86" fill="#565d72" font-family="JetBrains Mono" font-size="9.5">WS / REST</text>
+
+          <!-- Backend -->
+          <rect x="210" y="100" width="480" height="56" rx="10" fill="#1d2130" stroke="#2a2e3f"/>
+          <text x="450" y="123" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="13" font-weight="600">FastAPI Backend</text>
+          <text x="450" y="140" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="10">JWT Auth · Rate Limiting · WebSocket Hub · REST</text>
+
+          <line x1="290" y1="156" x2="290" y2="190" stroke="#2a2e3f" stroke-width="1.5"/>
+          <line x1="410" y1="156" x2="410" y2="190" stroke="#2a2e3f" stroke-width="1.5"/>
+          <line x1="530" y1="156" x2="530" y2="190" stroke="#2a2e3f" stroke-width="1.5"/>
+          <line x1="650" y1="156" x2="650" y2="190" stroke="#2a2e3f" stroke-width="1.5"/>
+
+          <!-- 4 modules row -->
+          <rect x="230" y="190" width="120" height="52" rx="9" fill="#191c28" stroke="#f5a855" stroke-opacity="0.5"/>
+          <text x="290" y="212" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="12" font-weight="600">FER</text>
+          <text x="290" y="228" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="9">ViT-B/16</text>
+
+          <rect x="350" y="190" width="120" height="52" rx="9" fill="#191c28" stroke="#f5a855" stroke-opacity="0.5"/>
+          <text x="410" y="212" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="12" font-weight="600">SER</text>
+          <text x="410" y="228" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="9">CNN + BiLSTM</text>
+
+          <rect x="470" y="190" width="120" height="52" rx="9" fill="#191c28" stroke="#3fcfb4" stroke-opacity="0.6"/>
+          <text x="530" y="212" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="12" font-weight="600">Fusion</text>
+          <text x="530" y="228" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="9">Cross-Attn</text>
+
+          <rect x="590" y="190" width="120" height="52" rx="9" fill="#191c28" stroke="#8b7fd6" stroke-opacity="0.6"/>
+          <text x="650" y="212" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="12" font-weight="600">6-Agent</text>
+          <text x="650" y="228" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="9">System</text>
+
+          <line x1="290" y1="242" x2="410" y2="242" stroke="#2a2e3f" stroke-width="1.5"/>
+          <line x1="410" y1="242" x2="530" y2="280" stroke="#2a2e3f" stroke-width="1.5"/>
+          <line x1="650" y1="242" x2="650" y2="280" stroke="#2a2e3f" stroke-width="1.5"/>
+
+          <!-- Vector memory -->
+          <rect x="410" y="280" width="180" height="52" rx="9" fill="#1d2130" stroke="#8b7fd6" stroke-opacity="0.5"/>
+          <text x="500" y="302" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="12" font-weight="600">Vector Memory</text>
+          <text x="500" y="318" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="9">Pinecone / FAISS</text>
+
+          <line x1="500" y1="332" x2="500" y2="360" stroke="#2a2e3f" stroke-width="1.5"/>
+          <line x1="650" y1="332" x2="650" y2="360" stroke="#2a2e3f" stroke-width="1.5"/>
+
+          <!-- Redis -->
+          <rect x="330" y="360" width="420" height="52" rx="9" fill="#1d2130" stroke="#2a2e3f"/>
+          <text x="540" y="382" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="12" font-weight="600">Redis Pub/Sub — Message Broker</text>
+          <text x="540" y="398" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="9">fan-out to WebSocket hub · agent coordination</text>
+
+          <line x1="540" y1="412" x2="540" y2="446" stroke="#2a2e3f" stroke-width="1.5"/>
+
+          <!-- Postgres -->
+          <rect x="380" y="446" width="320" height="56" rx="9" fill="#1d2130" stroke="#2a2e3f"/>
+          <text x="540" y="469" text-anchor="middle" fill="#edeef3" font-family="Space Grotesk" font-size="12" font-weight="600">PostgreSQL</text>
+          <text x="540" y="486" text-anchor="middle" fill="#9098ac" font-family="JetBrains Mono" font-size="9">users · sessions · logs · feedback</text>
+        </svg>
+      </div>
+
+      <h3 class="section-title">Module &amp; technology map</h3>
+      <table>
+        <tr><th>Module</th><th>Technology</th><th>Location</th></tr>
+        <tr><td>FER</td><td>ViT-B/16 + TensorRT</td><td><code>ml/fer/</code></td></tr>
+        <tr><td>SER</td><td>CNN + BiLSTM + ONNX</td><td><code>ml/ser/</code></td></tr>
+        <tr><td>Fusion</td><td>Cross-Modal Transformer</td><td><code>ml/fusion/</code></td></tr>
+        <tr><td>Multi-Agent</td><td>Redis + AsyncIO</td><td><code>backend/agents/</code></td></tr>
+        <tr><td>Memory</td><td>Pinecone / FAISS</td><td><code>backend/memory/</code></td></tr>
+        <tr><td>LLM Engine</td><td>GPT-4 / Llama-3 (local for chat, Level 2)</td><td><code>backend/llm/</code></td></tr>
+        <tr><td>Backend API</td><td>FastAPI</td><td><code>backend/</code></td></tr>
+        <tr><td>Frontend</td><td>React 18</td><td><code>frontend/</code></td></tr>
+        <tr><td>Deployment</td><td>Docker + Kubernetes</td><td><code>deploy/</code></td></tr>
+      </table>
+
+      <h3 class="section-title">Live session data flow</h3>
+      <ol>
+        <li>Client opens a WebSocket after JWT auth and starts a WebRTC capture of camera + mic.</li>
+        <li>Video frames stream to the FER service; audio chunks stream to the SER service — both run inference independently and asynchronously.</li>
+        <li>Per-frame/per-chunk outputs are pushed to the Fusion service, which aligns them by timestamp and produces one valence/arousal state with a confidence score.</li>
+        <li>The fused state is (a) published on Redis for the WebSocket hub to push to the client, (b) embedded and written to vector memory, and (c) handed to the agent system for recommendation generation.</li>
+        <li>If the user sends a chat message, it's combined with the current fused state and short-term conversation history to generate a response.</li>
+        <li>On session end, an insight job aggregates the session's fused states into a dominant emotion, wellbeing score, and summary, and writes session metadata to PostgreSQL.</li>
+      </ol>
+
+      <h3 class="section-title">Latency budget</h3>
+      <table>
+        <tr><th>Stage</th><th>Target</th><th>Notes</th></tr>
+        <tr><td>FER inference</td><td>&lt; 15ms</td><td>TensorRT-optimized, batched where possible</td></tr>
+        <tr><td>SER inference</td><td>&lt; 40ms</td><td>Bound by audio window size, not just compute</td></tr>
+        <tr><td>Fusion</td><td>&lt; 10ms</td><td>Runs once both modality outputs land for a timestamp</td></tr>
+        <tr><td>Network + WS delivery</td><td>&lt; 100ms</td><td>Budget for realistic client/server round trip</td></tr>
+        <tr><td>Total end-to-end</td><td>&lt; 300ms</td><td>Includes headroom for queueing under load</td></tr>
+      </table>
+
+      <h3 class="section-title">Core data model (PostgreSQL)</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4>users</h4>
+          <p><code>id</code>, <code>email</code>, <code>password_hash</code>, <code>created_at</code>, <code>consent_version</code>, <code>consent_at</code></p>
+        </div>
+        <div class="card">
+          <h4>sessions</h4>
+          <p><code>id</code>, <code>user_id</code>, <code>started_at</code>, <code>ended_at</code>, <code>dominant_emotion</code>, <code>wellbeing_score</code>, <code>summary</code></p>
+        </div>
+        <div class="card">
+          <h4>logs</h4>
+          <p><code>id</code>, <code>session_id</code>, <code>event_type</code>, <code>payload</code> (no raw media — derived signals only), <code>created_at</code></p>
+        </div>
+        <div class="card">
+          <h4>feedback</h4>
+          <p><code>id</code>, <code>session_id</code>, <code>rating</code>, <code>comment</code>, <code>created_at</code></p>
+        </div>
+      </div>
+
+      <h3 class="section-title">Scalability notes</h3>
+      <ul>
+        <li>FER/SER/fusion are GPU-bound and deployed as independently-scalable K8s pods, decoupled from the CPU-only FastAPI/auth/dashboard services.</li>
+        <li>Redis pub/sub lets the WebSocket hub scale horizontally — any hub instance can serve any client, since fused-state events fan out through Redis rather than in-process memory.</li>
+        <li>Vector memory writes are async and non-blocking so a slow embedding write never adds latency to the live inference loop.</li>
+      </ul>
+    </section>
+
+    <!-- ================= SECURITY ================= -->
+    <section class="page" id="security">
+      <div class="eyebrow">Security &amp; Privacy Document</div>
+      <h2 class="page-title">Threat model &amp; data protection</h2>
+      <p class="page-sub">EIS processes facial imagery and voice audio to infer emotion — both are biometric or biometric-adjacent data in most privacy frameworks. This document treats that as the primary design constraint, not an afterthought.</p>
+
+      <div class="card" style="border-color:rgba(255,107,107,.35);">
+        <h4 style="color:var(--coral);">Why this gets special treatment</h4>
+        <p>Facial geometry and voice patterns can qualify as biometric identifiers under regulations such as <strong>GDPR Article 9</strong> (special category data) and biometric-specific state laws (e.g. Illinois BIPA). Emotion inferences derived from them are treated with the same caution as the source signal, even though the raw media itself is not retained.</p>
+      </div>
+
+      <h3 class="section-title">Data classification</h3>
+      <table>
+        <tr><th>Data</th><th>Classification</th><th>Retention</th></tr>
+        <tr><td>Raw video/audio stream</td><td>Biometric — highest sensitivity</td><td>Processed in memory only; never written to disk or object storage</td></tr>
+        <tr><td>Fused emotion vector</td><td>Derived biometric</td><td>Retained per user's data policy; deletable on request</td></tr>
+        <tr><td>Session summary / insight text</td><td>Personal data</td><td>Retained with session; deletable with account</td></tr>
+        <tr><td>Chat transcripts</td><td>Personal data</td><td>Session-scoped; not used for model training without separate consent</td></tr>
+        <tr><td>Auth credentials</td><td>Restricted</td><td>Password hash only; never logged</td></tr>
+      </table>
+
+      <h3 class="section-title">Core protections</h3>
+      <div class="grid2">
+        <div class="card">
+          <h4>In transit</h4>
+          <p>TLS 1.2+ on all REST/WebSocket/WebRTC connections. No plaintext fallback for camera/mic streams.</p>
+        </div>
+        <div class="card">
+          <h4>At rest</h4>
+          <p>PostgreSQL encryption at rest; vector store namespace-isolated per user with encrypted volumes.</p>
+        </div>
+        <div class="card">
+          <h4>Authentication</h4>
+          <p>JWT access tokens (short-lived, 15–30 min) + rotating refresh tokens; passwords hashed with argon2/bcrypt.</p>
+        </div>
+        <div class="card">
+          <h4>Authorization</h4>
+          <p>All session, memory, and analytics endpoints scoped to the authenticated user id — no cross-user reads, enforced at the query layer, not just the API layer.</p>
+        </div>
+      </div>
+
+      <h3 class="section-title">Consent &amp; data subject rights</h3>
+      <ul>
+        <li>Explicit, separate consent is captured before camera/mic access is requested, stating clearly that facial and vocal emotion will be analyzed live.</li>
+        <li><code>consent_version</code> and <code>consent_at</code> are stored per user so consent can be re-requested when the processing scope changes.</li>
+        <li>Users can export their session history and emotion vectors, and can request full account and derived-data deletion — deletion cascades to vector memory, not just the primary database.</li>
+        <li>No raw biometric media is ever retained, which limits exposure even in the event of a breach: an attacker gains derived emotion vectors and text, not video or audio.</li>
+      </ul>
+
+      <h3 class="section-title">Threats &amp; mitigations</h3>
+      <div class="card">
+        <div class="sev-row sev-crit">
+          <div class="sev-bar"></div>
+          <div class="sev-content">
+            <div class="t">Interception of live camera/mic stream</div>
+            <div class="d">Mitigated by mandatory TLS/DTLS-SRTP on all WebRTC media paths; no unencrypted fallback permitted at the ingress.</div>
+          </div>
+        </div>
+        <div class="sev-row sev-crit">
+          <div class="sev-bar"></div>
+          <div class="sev-content">
+            <div class="t">Cross-user data leakage via vector memory queries</div>
+            <div class="d">Mitigated by per-user namespace isolation in the vector index and server-side enforcement of user_id scoping on every query, not client-supplied filters.</div>
+          </div>
+        </div>
+        <div class="sev-row sev-high">
+          <div class="sev-bar"></div>
+          <div class="sev-content">
+            <div class="t">Credential stuffing / brute-force login</div>
+            <div class="d">Mitigated by rate limiting (5 attempts / 10 min), argon2 password hashing, and optional MFA on the auth roadmap.</div>
+          </div>
+        </div>
+        <div class="sev-row sev-high">
+          <div class="sev-bar"></div>
+          <div class="sev-content">
+            <div class="t">Adversarial input to FER/SER models</div>
+            <div class="d">Input validation on frame/audio format and size; anomaly detection on wildly out-of-distribution confidence scores before they reach the fusion layer or agent system.</div>
+          </div>
+        </div>
+        <div class="sev-row sev-med">
+          <div class="sev-bar"></div>
+          <div class="sev-content">
+            <div class="t">Over-retention of derived emotional data</div>
+            <div class="d">Retention policy caps default storage; deletion requests cascade across PostgreSQL and vector store within a defined SLA.</div>
+          </div>
+        </div>
+        <div class="sev-row sev-med">
+          <div class="sev-bar"></div>
+          <div class="sev-content">
+            <div class="t">Dependency / supply-chain vulnerabilities</div>
+            <div class="d">Automated dependency scanning on the Python and Node package manifests; pinned versions in requirements/lockfiles; Docker base images kept on a patch cadence.</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Operational security</h3>
+      <ul>
+        <li><strong>Secrets management:</strong> API keys, DB credentials, and JWT signing keys are held in environment/secret store config, never committed to the repository.</li>
+        <li><strong>Logging:</strong> Application logs exclude request bodies containing chat content or biometric payloads; only event metadata is logged.</li>
+        <li><strong>Rate limiting:</strong> Enforced per-user and per-IP on auth, session-start, and chat endpoints to contain both abuse and inference cost.</li>
+        <li><strong>Incident response:</strong> Given the biometric-adjacent nature of the data, a breach affecting emotion vectors or session data is treated as a reportable incident under applicable data-protection law, with user notification as a required step, not optional.</li>
+      </ul>
+
+      <h3 class="section-title">Compliance posture</h3>
+      <table>
+        <tr><th>Framework</th><th>Relevance</th></tr>
+        <tr><td>GDPR (Art. 9 — special category data)</td><td>Applies if any EU users are onboarded; requires explicit consent for biometric processing and a documented lawful basis.</td></tr>
+        <tr><td>Illinois BIPA</td><td>Applies to biometric identifiers if any US/Illinois users are onboarded; requires written consent and a public retention/destruction schedule.</td></tr>
+        <tr><td>India DPDP Act, 2023</td><td>Applies as the primary jurisdiction; requires purpose-limited processing and consent notices in clear language.</td></tr>
+      </table>
+      <p style="color:var(--faint); font-size:12.5px;">This is an engineering-level compliance summary for a student project, not legal advice — a production deployment handling real biometric data should have this reviewed by counsel before launch.</p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.nav-btn');
+  const pages = document.querySelectorAll('.page');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      pages.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.page).classList.add('active');
+      document.querySelector('main').scrollTo(0,0);
+      window.scrollTo(0,0);
+    });
+  });
+</script>
+
+</body>
+</html>
